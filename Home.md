@@ -128,7 +128,7 @@ class FDVSocketPoller {
 
 ## Пример использования в managed-коде
 ```java
-    VFDPoller poller;
+    FDVSocketPoller poller;
     poller.start();
 
     ...
