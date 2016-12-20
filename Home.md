@@ -119,7 +119,7 @@ public:
 }
 ```
 Java
-```
+```java
 class FDVSocketPoller {
     void start();
 }
@@ -127,7 +127,7 @@ class FDVSocketPoller {
 
 
 ## Пример использования в managed-коде
-```
+```java
     VFDPoller poller;
     poller.start();
 
