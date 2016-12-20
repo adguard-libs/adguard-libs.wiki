@@ -35,3 +35,22 @@ private:
    ..
 };
 ```
+## Внешний API виртуального сокета
+...c++
+Class VSocket {
+public:
+   VSocket(int fd);
+   virtual ~VSocket();
+
+};
+...
+
+
+## Внутренний API виртуального сокета
+
+...c++
+Class VSocket {
+private:
+
+};
+...
