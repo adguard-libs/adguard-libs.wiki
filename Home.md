@@ -19,6 +19,7 @@ Welcome to the adguard-libs wiki!
 
 ```c++
 Class VSession() {
+
 public:
    VSession();
    virtual ~VSession();
@@ -36,21 +37,24 @@ private:
 };
 ```
 ## Внешний API виртуального сокета
-...c++
+```c++
 Class VSocket {
+
 public:
+   // Конструктор-деструктор
    VSocket(int fd);
    virtual ~VSocket();
 
 };
-...
+```
 
 
 ## Внутренний API виртуального сокета
 
-...c++
+```c++
 Class VSocket {
+
 private:
 
 };
-...
+```
