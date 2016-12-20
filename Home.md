@@ -21,19 +21,17 @@ Welcome to the adguard-libs wiki!
 Class VSession() {
 
 public:
-   VSession();
+   VSession(VSocket clientSocket, char[16] capturedRemoteHost, uint16 capturedRemotePort);
    virtual ~VSession();
 
 private:
    // Client
-   int clfd; // client's physical socket fd
-   uchar clip[4]; // client's IP4 address
-   uint16 clport; // client's port
-   // Server(s) and streams
-   typedef streamkey_t uint128;
-   streamkey_t make_streamkey(uint8 ip[4], uint16 port, int32 streamid, uint8 clip[4], uint16 clport);
+   VSocket clientSocket; // client's virtual socket
+   char[16] capturedRemoteHost; // captured remote host (for SSL)
+   uint16 capturedRemotePort; // captured remote port (for SSL)
+   // Remote server(s)
+   serverkey_t make_serverkey(uint8 server_ip[16], uint16 server_port);
    std::map<streamkey_t streamkey, int fd> stream_map;
-   ..
 };
 ```
 ## Внешний API виртуального сокета
@@ -47,14 +45,44 @@ public:
 
 };
 ```
-
+```Java
+class VSocket implements Closeable {
+    VSocket(FileDescriptor fd); // calls fd.attach(this);
+    void close();
+}
+```
 
 ## Внутренний API виртуального сокета
 
 ```c++
+
+typedef void (*OnReadHandler)(void *attachment, const char *data, size_t length);
 Class VSocket {
-
+    std::list<std::pair<const char *buffer, size_t length>> queue;
 private:
-
+    void onReadyToWrite();
+    OnReadHandler onReadHandler;
+    void *attachment;
+public:
+    void registerOnReadHandler(void *this_ptr, OnReadHandler method_ptr);
+    void onRead(const char *data, size_t length) {
+        onReadHandler(attachment, data, length);
+    }
+    virtual void wantRead(boolean flag) = 0;
+    virtual boolean mayWrite() = 0;
+    void write(const char *data, size_t length) {
+         queue.push_back(std::pair<const char *, size_t>(data, length));
+    }
 };
+
+VSocketPoller {
+private:
+    std::map<int fd, VSocket *> map;
+    struct pollfd[MAX_FDS];
+    pollfd_len;
+public:
+    void run();
+    void registerSocket(VSocket *socket);
+    void unregisterSocket(VSocket *socket);
+}
 ```
