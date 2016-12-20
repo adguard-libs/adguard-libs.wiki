@@ -2,20 +2,15 @@ Welcome to the adguard-libs wiki!
 
 #Библиотека прокси Performix
 
-## Архитектура без MITM
-
-![Architecture](https://github.com/adguard-libs/adguard-libs/blob/master/Architecture%20of%20the%20LIB%20(without%20MITM%20TLS).png)
-
-
-## API Парзера HTTP/1 && HTTP/2
+## API парсера HTTP/1 && HTTP/2
 
 [HTTP/1/2 API](https://gist.github.com/sfionov/7ddad110328952646c22f82c97371b91)
 
-## API MITM Интерфейс библиотеки для перехвата SSL
+## API MITM интерфейс библиотеки для перехвата SSL
 
 [MITM TLS API](https://gist.github.com/sfionov/f6c95d8c08e7852ceeb6bca9e1279918)
 
-##Структура контекста сессии
+## Структура контекста сессии
 
 ```c++
 class ProxyCallbacks {
@@ -128,24 +123,24 @@ class FDVSocketPoller {
 
 ## Пример использования в managed-коде
 ```java
-    FDVSocketPoller poller;
-    poller.start();
+FDVSocketPoller poller;
+poller.start();
 
-    ...
-    SocketChannel ch = serverSocketChannel.accept();
-    ch.setNonBlocking(true);
-    
-    ProxySession session = new ProxySession(((FileDescriptorChannel) ch).getFD(), null, 0,
-        new ProxyCallbacks() {
-            VSocket onVSocketNeeded();
-            void onError(VSocket socket, int errorCode);
-            void onClose(VSocket socket) {
-                ((FDVSocket) socket).getFD().close();
-                if (socket.getFD() == ((FileDescriptorChannel) ch).getFD()) {
-                     session.close();
-                     sessions.remove(session);
-                }
+...
+SocketChannel ch = serverSocketChannel.accept();
+ch.setNonBlocking(true);
+
+ProxySession session = new ProxySession(((FileDescriptorChannel) ch).getFD(), null, 0,
+    new ProxyCallbacks() {
+        VSocket onVSocketNeeded();
+        void onError(VSocket socket, int errorCode);
+        void onClose(VSocket socket) {
+            ((FDVSocket) socket).getFD().close();
+            if (socket.getFD() == ((FileDescriptorChannel) ch).getFD()) {
+                session.close();
+                sessions.remove(session);
             }
-        });
+        }
+    });
     sessions.add(session);
 ```
