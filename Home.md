@@ -18,20 +18,20 @@ Welcome to the adguard-libs wiki!
 ##Структура контекста сессии
 
 ```c++
-class VSession {
+class ProxySession {
 
 public:
-   VSession(VSocket clientSocket, char[16] capturedRemoteHost, uint16 capturedRemotePort);
-   virtual ~VSession();
+   ProxySession(VSocket *clientSocket, char[16] capturedRemoteHost, uint16 capturedRemotePort);
+   virtual ~ProxySession();
 
 private:
    // Client
-   VSocket clientSocket; // client's virtual socket
+   VSocket *clientSocket; // client's virtual socket
    char[16] capturedRemoteHost; // captured remote host (for SSL)
    uint16 capturedRemotePort; // captured remote port (for SSL)
    // Remote server(s)
    serverkey_t make_serverkey(uint8 server_ip[16], uint16 server_port);
-   std::map<streamkey_t streamkey, int fd> stream_map;
+   std::map<streamkey_t streamkey, VSocket *> stream_map;
 };
 ```
 ## Внешний API виртуального сокета
@@ -42,8 +42,6 @@ class VSocket {
 public:
    // Конструктор-деструктор
    VSocket();
-   ... getAddress(); // for logging and debugging
-   ... getPeerAddress(); // for logging and debugging
    virtual ~VSocket();
 
 };
@@ -52,14 +50,12 @@ class FDVSocket {
     int fd;
 public:
     FDVSocket(int fd);
-    getAddress(); // use getsockname(), for example
-    getPeerAddress(); // use getpeername(), for example
 }
 ```
 ### Java
 ```Java
-class VSocket implements Closeable {
-    VSocket(FileDescriptor fd); // calls fd.attach(this);
+class FDVSocket implements Closeable {
+    FDVSocket(FileDescriptor fd); // calls fd.attach(this);
     void close();
 }
 ```
@@ -86,16 +82,24 @@ public:
     void write(const char *data, size_t length) {
          queue.push_back(std::pair<const char *, size_t>(data, length));
     }
+   ... getAddress(); // for logging and debugging
+   ... getPeerAddress(); // for logging and debugging
 };
 
-class VSocketPoller {
+class FDVSocket {
+public:
+    ... getAddress(); // use getsockname(), for example
+    ... getPeerAddress(); // use getpeername(), for example
+}
+
+class FDVSocketPoller {
 private:
-    std::map<int fd, VSocket *> map;
+    std::map<int fd, FDVSocket *> map;
     struct pollfd[MAX_FDS];
     pollfd_len;
 public:
     void run();
-    void registerSocket(VSocket *socket);
-    void unregisterSocket(VSocket *socket);
+    void registerSocket(FDVSocket *socket);
+    void unregisterSocket(FDVSocket *socket);
 }
 ```
