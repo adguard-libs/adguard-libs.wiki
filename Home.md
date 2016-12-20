@@ -11,4 +11,4 @@ Welcome to the adguard-libs wiki!
 
 [HTTP/2 API](https://gist.github.com/sfionov/7ddad110328952646c22f82c97371b91)
 
-[HTTP/2 API](https://gist.github.com/sfionov/h12library.md)
+[HTTP/2 API](% gist 7ddad110328952646c22f82c97371b91 %)
