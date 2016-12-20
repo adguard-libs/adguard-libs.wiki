@@ -18,7 +18,7 @@ Welcome to the adguard-libs wiki!
 ##Структура контекста сессии
 
 ```c++
-Class VSession() {
+class VSession {
 
 public:
    VSession(VSocket clientSocket, char[16] capturedRemoteHost, uint16 capturedRemotePort);
@@ -35,16 +35,28 @@ private:
 };
 ```
 ## Внешний API виртуального сокета
+### C++
 ```c++
-Class VSocket {
+class VSocket {
 
 public:
    // Конструктор-деструктор
-   VSocket(int fd);
+   VSocket();
+   ... getLocalAddress(); // for logging and debugging
+   ... getRemoteAddress(); // for logging and debugging
    virtual ~VSocket();
 
 };
+
+class FDVSocket {
+    int fd;
+public:
+    FDVSocket(int fd);
+    getLocalAddress(); // use getpeername(), for example
+    getRemoteAddress();
+}
 ```
+### Java
 ```Java
 class VSocket implements Closeable {
     VSocket(FileDescriptor fd); // calls fd.attach(this);
@@ -57,7 +69,8 @@ class VSocket implements Closeable {
 ```c++
 
 typedef void (*OnReadHandler)(void *attachment, const char *data, size_t length);
-Class VSocket {
+
+class VSocket {
     std::list<std::pair<const char *buffer, size_t length>> queue;
 private:
     void onReadyToWrite();
@@ -75,7 +88,7 @@ public:
     }
 };
 
-VSocketPoller {
+class VSocketPoller {
 private:
     std::map<int fd, VSocket *> map;
     struct pollfd[MAX_FDS];
