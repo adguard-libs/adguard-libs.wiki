@@ -87,7 +87,9 @@ public:
 };
 
 class FDVSocket {
+    int fd;
 public:
+    FDVSocket(int fd);
     ... getAddress(); // use getsockname(), for example
     ... getPeerAddress(); // use getpeername(), for example
 }
