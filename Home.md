@@ -7,8 +7,31 @@ Welcome to the adguard-libs wiki!
 ![Architecture](https://github.com/adguard-libs/adguard-libs/blob/master/Architecture%20of%20the%20LIB%20(without%20MITM%20TLS).png)
 
 
-## API http/1 && http/2 парзера
+## API Парзера HTTP/1 && HTTP/2
 
-[HTTP/2 API](https://gist.github.com/sfionov/7ddad110328952646c22f82c97371b91)
+[HTTP/1/2 API](https://gist.github.com/sfionov/7ddad110328952646c22f82c97371b91)
 
-[HTTP/2 API](% gist 7ddad110328952646c22f82c97371b91 %)
+## API MITM Интерфейс библиотеки для перехвата SSL
+
+[MITM TLS API](https://gist.github.com/sfionov/f6c95d8c08e7852ceeb6bca9e1279918)
+
+##Структура контекста сессии
+
+```c++
+Class VSession() {
+public:
+   VSession();
+   virtual ~VSession();
+
+private:
+   // Client
+   int clfd; // client's physical socket fd
+   uchar clip[4]; // client's IP4 address
+   uint16 clport; // client's port
+   // Server(s) and streams
+   typedef streamkey_t uint32;
+   streamkey_t make_streamkey(uchar[4] ip, uint16 port);
+   std::map<streamkey_t streamkey, int fd> stream_map;
+   ..
+};
+```
