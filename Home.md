@@ -30,8 +30,8 @@ private:
    uchar clip[4]; // client's IP4 address
    uint16 clport; // client's port
    // Server(s) and streams
-   typedef streamkey_t uint32;
-   streamkey_t make_streamkey(uchar[4] ip, uint16 port);
+   typedef streamkey_t uint128;
+   streamkey_t make_streamkey(uint8 ip[4], uint16 port, int32 streamid, uint8 clip[4], uint16 clport);
    std::map<streamkey_t streamkey, int fd> stream_map;
    ..
 };
