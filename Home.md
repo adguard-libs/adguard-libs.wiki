@@ -1,6 +1,6 @@
 Welcome to the adguard-libs wiki!
 
-#Библиотека прокси Performix
+# Библиотека прокси Performix
 
 ## API парсера HTTP/1 && HTTP/2
 
@@ -142,5 +142,5 @@ ProxySession session = new ProxySession(((FileDescriptorChannel) ch).getFD(), nu
             }
         }
     });
-    sessions.add(session);
+sessions.add(session);
 ```
