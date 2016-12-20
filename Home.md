@@ -42,8 +42,8 @@ class VSocket {
 public:
    // Конструктор-деструктор
    VSocket();
-   ... getLocalAddress(); // for logging and debugging
-   ... getRemoteAddress(); // for logging and debugging
+   ... getAddress(); // for logging and debugging
+   ... getPeerAddress(); // for logging and debugging
    virtual ~VSocket();
 
 };
@@ -52,8 +52,8 @@ class FDVSocket {
     int fd;
 public:
     FDVSocket(int fd);
-    getLocalAddress(); // use getpeername(), for example
-    getRemoteAddress();
+    getAddress(); // use getsockname(), for example
+    getPeerAddress(); // use getpeername(), for example
 }
 ```
 ### Java
