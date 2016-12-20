@@ -18,10 +18,19 @@ Welcome to the adguard-libs wiki!
 ##Структура контекста сессии
 
 ```c++
+class ProxyCallbacks {
+    VSocket *onVSocketNeeded(std::string host, int port);
+    onError(VSocket *socket, int error_code);
+    onClose(VSocket *socket);
+}
+
 class ProxySession {
 
 public:
-   ProxySession(VSocket *clientSocket, char[16] capturedRemoteHost, uint16 capturedRemotePort);
+   ProxySession(VSocket *clientSocket, 
+                char[16] capturedRemoteHost,
+                uint16 capturedRemotePort,
+                ProxyCallbacks *callbacks);
    virtual ~ProxySession();
 
 private:
@@ -29,6 +38,8 @@ private:
    VSocket *clientSocket; // client's virtual socket
    char[16] capturedRemoteHost; // captured remote host (for SSL)
    uint16 capturedRemotePort; // captured remote port (for SSL)
+   ProxyCallbacks *callbacks; // callbacks for obtaining file descriptor 
+                              // and informing for errors / that it is not needed anymore
    // Remote server(s)
    serverkey_t make_serverkey(uint8 server_ip[16], uint16 server_port);
    std::map<streamkey_t streamkey, VSocket *> stream_map;
@@ -48,15 +59,17 @@ public:
 
 class FDVSocket {
     int fd;
+    FDVSocketPoller *poller;
 public:
-    FDVSocket(int fd);
+    FDVSocket(int fd, FDVSocketPoller *poller); // calls poller.register(this);
+    ~FDVSocket(); // calls poller.unregister(this);
 }
 ```
 ### Java
 ```Java
 class FDVSocket implements Closeable {
-    FDVSocket(FileDescriptor fd); // calls fd.attach(this);
-    void close();
+    FDVSocket(FileDescriptor fd); // calls fd.attach(this); and C++ FDVPoller(); constructor
+    void close(); // calls C++ ~FDVPoller();
 }
 ```
 
@@ -89,7 +102,7 @@ public:
 class FDVSocket {
     int fd;
 public:
-    FDVSocket(int fd);
+    FDVSocket(int fd, FDVSocketPoller *poller);
     ... getAddress(); // use getsockname(), for example
     ... getPeerAddress(); // use getpeername(), for example
 }
@@ -104,4 +117,35 @@ public:
     void registerSocket(FDVSocket *socket);
     void unregisterSocket(FDVSocket *socket);
 }
+```
+Java
+```
+class FDVSocketPoller {
+    void start();
+}
+```
+
+
+## Пример использования в managed-коде
+```
+    VFDPoller poller;
+    poller.start();
+
+    ...
+    SocketChannel ch = serverSocketChannel.accept();
+    ch.setNonBlocking(true);
+    
+    ProxySession session = new ProxySession(((FileDescriptorChannel) ch).getFD(), null, 0,
+        new ProxyCallbacks() {
+            VSocket onVSocketNeeded();
+            void onError(VSocket socket, int errorCode);
+            void onClose(VSocket socket) {
+                ((FDVSocket) socket).getFD().close();
+                if (socket.getFD() == ((FileDescriptorChannel) ch).getFD()) {
+                     session.close();
+                     sessions.remove(session);
+                }
+            }
+        });
+    sessions.add(session);
 ```
