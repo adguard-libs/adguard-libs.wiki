@@ -5,7 +5,22 @@ Welcome to the adguard-libs wiki!
 * [API парсера HTTP/1 && HTTP/2](#api-%D0%BF%D0%B0%D1%80%D1%81%D0%B5%D1%80%D0%B0-http1--http2)
 * [API MITM интерфейс библиотеки для перехвата SSL](#api-mitm-%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D1%84%D0%B5%D0%B9%D1%81-%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B8-%D0%B4%D0%BB%D1%8F-%D0%BF%D0%B5%D1%80%D0%B5%D1%85%D0%B2%D0%B0%D1%82%D0%B0-ssl)
 * [Сессия прокси-сервера](#%D0%A1%D0%B5%D1%81%D1%81%D0%B8%D1%8F-%D0%BF%D1%80%D0%BE%D0%BA%D1%81%D0%B8-%D1%81%D0%B5%D1%80%D0%B2%D0%B5%D1%80%D0%B0)
+  * [`ProxySession`](#proxysession)
+    * [`ProxySession::ProxySession`](#proxysessionproxysession)
+    * [`ProxySession::~ProxySession`](#proxysessionproxysession-1)
+  * [`ProxyCallbacks`](#proxycallbacks)
+    * [`ProxyCallbacks::onVSocketNeeded`](#proxycallbacksonvsocketneeded)
+    * [`ProxyCallbacks::onError`](#proxycallbacksonerror)
+    * [`ProxyCallbacks::onClose`](#proxycallbacksonclose)
 * [Внешний API виртуального сокета](#%D0%92%D0%BD%D0%B5%D1%88%D0%BD%D0%B8%D0%B9-api-%D0%B2%D0%B8%D1%80%D1%82%D1%83%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B3%D0%BE-%D1%81%D0%BE%D0%BA%D0%B5%D1%82%D0%B0)
+  * [`FDVSocket`](#fdvsocket)
+    * [`FDVSocket::FDVSocket`](#fdvsocketfdvsocket)
+    * [`FDVSocket::~FDVSocket`](#fdvsocketfdvsocket-1)
+  * [`FDVSocketPoller`](#fdvsocketpoller)
+  * [`FDVSocketPoller::run`](#fdvsocketpollerrun)
+  * [`FDVSocketPoller::start`](#fdvsocketpollerstart)
+  * [`FDVSocketPoller::stop`](#fdvsocketpollerstop)
+  * [`FDVSocketPoller::~FDVSocketPoller`](#fdvsocketpollerfdvsocketpoller)
 * [Внутренний API виртуального сокета](#%D0%92%D0%BD%D1%83%D1%82%D1%80%D0%B5%D0%BD%D0%BD%D0%B8%D0%B9-api-%D0%B2%D0%B8%D1%80%D1%82%D1%83%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B3%D0%BE-%D1%81%D0%BE%D0%BA%D0%B5%D1%82%D0%B0)
 * [Пример использования в managed-коде](#%D0%9F%D1%80%D0%B8%D0%BC%D0%B5%D1%80-%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F-%D0%B2-managed-%D0%BA%D0%BE%D0%B4%D0%B5)
 
@@ -136,22 +151,22 @@ FDVSocket::~FDVSocket();
 #### FDVSocketPoller::run
 Запускает основной цикл поллинга сокетов
 ```c++
-void VSocketPoller::run();
+void FDVSocketPoller::run();
 ```
 #### FDVSocketPoller::start
 Запускает цикл run() в новом треде, если он ещё не запущен
 ```c++
-void VSocketPoller::start();
+void FDVSocketPoller::start();
 ```
 #### FDVSocketPoller::stop
 Останавливает тред поллера
 ```c++
-void VSocketPoller::stop();
+void FDVSocketPoller::stop();
 ```
 #### FDVSocketPoller::~FDVSocketPoller()
 Уничтожает поллер, освобождает память
 ```c++
-void VSocketPoller::start();
+void FDVSocketPoller::~FDVSocketPoller();
 ```
 
 ### Пример Java API
