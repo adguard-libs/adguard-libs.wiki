@@ -110,8 +110,10 @@ public:
 class FDVSocketPoller {
     void run();
 public:
-    void start();
+    void start(); 
     void stop();
+    FDVSocketPoller();
+    ~FDVSocketPoller();
 }
 
 ```
@@ -129,6 +131,29 @@ FDVSocket::FDVSocket(int fd, FDVSocketPoller *poller);
 ```c++
 FDVSocket::~FDVSocket();
 ```
+
+### FDVSocketPoller
+### FDVSocketPoller::run
+Запускает основной цикл поллинга сокетов
+```c++
+void VSocketPoller::run();
+```
+### FDVSocketPoller::start
+Запускает цикл run() в новом треде, если он ещё не запущен
+```c++
+void VSocketPoller::start();
+```
+### FDVSocketPoller::stop
+Останавливает тред поллера
+```c++
+void VSocketPoller::stop();
+```
+### FDVSocketPoller::~FDVSocketPoller()
+Уничтожает поллер, освобождает память
+```c++
+void VSocketPoller::start();
+```
+
 ### Пример Java API
 ```Java
 class FDVSocketPoller implements Closeable {
@@ -160,6 +185,11 @@ public:
     VSocketOutBuffer(const char *data, size_t length);
 }
 
+struct VSocketAddress {
+    uint8_t[16] ip;
+    uint16_t port;
+}
+
 class VSocket {
     std::list<VSocketOutBuffer> queue;
     VSocketCallbacks callbacks;
@@ -176,8 +206,8 @@ public:
          wantWrite(true);
     }
 
-   std::pair<std::string /*host*/, int /*port*/> getAddress(); // for logging and debugging
-   std::pair<std::string /*host*/, int /*port*/> getPeerAddress(); // for logging and debugging
+   VSocketAddress getAddress(); // for logging and debugging
+   VSocketAddress getPeerAddress(); // for logging and debugging
 
 // Callbacks from class which processes this kind of socket
 public:
@@ -204,8 +234,8 @@ class FDVSocket {
     FDVSocketPoller *poller;
 public:
     FDVSocket(int fd, FDVSocketPoller *poller);
-    ... getAddress(); // use getsockname(), for example
-    ... getPeerAddress(); // use getpeername(), for example
+    VSocketAddress getAddress(); // use getsockname(), for example
+    VSocketAddress getPeerAddress(); // use getpeername(), for example
 }
 
 class FDVSocketPoller {
