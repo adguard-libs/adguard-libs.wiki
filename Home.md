@@ -91,6 +91,7 @@ virtual VSocket *onVSocketNeeded(std::string host, int port);
 * **`host`** - имя удалённого хоста
 * **`port`** - номер удаленного порта
 * **возвращаемое значение** - новый виртуальный сокет
+
 #### ProxyCallbacks::onError
 Вызывается в случае ошибки
 ```c++
@@ -98,6 +99,7 @@ virtual void onError(VSocket *socket, int error_code);
 ```
 * **`socket`** - виртуальный сокет, на котором произошла ошибка
 * **`error_code`** - код ошибки
+
 #### ProxyCallbacks::onClose
 Вызывается в случае закрытия соединения
 ```c++
