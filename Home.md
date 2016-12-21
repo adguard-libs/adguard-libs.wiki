@@ -133,22 +133,22 @@ FDVSocket::~FDVSocket();
 ```
 
 ### FDVSocketPoller
-### FDVSocketPoller::run
+#### FDVSocketPoller::run
 Запускает основной цикл поллинга сокетов
 ```c++
 void VSocketPoller::run();
 ```
-### FDVSocketPoller::start
+#### FDVSocketPoller::start
 Запускает цикл run() в новом треде, если он ещё не запущен
 ```c++
 void VSocketPoller::start();
 ```
-### FDVSocketPoller::stop
+#### FDVSocketPoller::stop
 Останавливает тред поллера
 ```c++
 void VSocketPoller::stop();
 ```
-### FDVSocketPoller::~FDVSocketPoller()
+#### FDVSocketPoller::~FDVSocketPoller()
 Уничтожает поллер, освобождает память
 ```c++
 void VSocketPoller::start();
