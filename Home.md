@@ -17,13 +17,13 @@ Welcome to the adguard-libs wiki!
 
 [MITM TLS API](https://gist.github.com/sfionov/f6c95d8c08e7852ceeb6bca9e1279918)
 
-## Структура контекста сессии
+## Сессия прокси-сервера
 
 ```c++
 class ProxyCallbacks {
-    VSocket *onVSocketNeeded(std::string host, int port);
-    onError(VSocket *socket, int error_code);
-    onClose(VSocket *socket);
+    virtual VSocket *onVSocketNeeded(std::string host, int port) = 0;
+    virtual void onError(VSocket *socket, int error_code) = 0;
+    virtual void onClose(VSocket *socket) = 0;
 }
 
 class ProxySession {
@@ -47,27 +47,90 @@ private:
    std::map<streamkey_t streamkey, VSocket *> stream_map;
 };
 ```
+### ProxySession
+#### ProxySession::ProxySession
+Конструктор новой прокси-сессии. На вход подаётся клиентский VirtualSocket.
+```c++
+ProxySession::ProxySession(VSocket *clientSocket, 
+                           char[16] capturedRemoteHost,
+                           uint16 capturedRemotePort,
+                           ProxyCallbacks *callbacks);
+```
+* **`clientSocket`** - виртуальный сокет клиентского соединения
+* **`capturedRemoteHost`** - перехваченный удалённый хост соединения (для логики SSL)
+* **`capturedRemotePort`** - перехваченный удалённый порт соединения (для логики SSL)
+* **`callbacks`** - набор коллбэков
+
+#### ProxySession::~ProxySession()
+Деструктор прокси-сессии, освобождает структуры
+```c++
+ProxySession::~ProxySession();
+```
+### ProxyCallbacks
+Содержит коллбэки прокси-сессии во внешний код.
+#### ProxyCallbacks::onVSocketNeeded
+Вызывается в случае, если необходимо установление нового внешнего соединения
+```c++
+virtual VSocket *onVSocketNeeded(std::string host, int port);
+```
+* **`host`** - имя удалённого хоста
+* **`port`** - номер удаленного порта
+* **возвращаемое значение** - новый виртуальный сокет
+#### ProxyCallbacks::onError
+Вызывается в случае ошибки
+```c++
+virtual void onError(VSocket *socket, int error_code);
+```
+* **`socket`** - виртуальный сокет, на котором произошла ошибка
+* **`error_code`** - код ошибки
+#### ProxyCallbacks::onClose
+Вызывается в случае закрытия соединения
+```c++
+virtual void onClose(VSocket *socket);
+```
+* **`socket`** - виртуальный сокет, который был закрыт и/или необходимо закрыть на стороне managed-кода
+
 ## Внешний API виртуального сокета
 ### C++
 ```c++
 class VSocket {
 
 public:
-   // Конструктор-деструктор
-   VSocket();
-   virtual ~VSocket();
-
+    VSocket();
+    virtual ~VSocket();
 };
 
 class FDVSocket {
-    int fd;
-    FDVSocketPoller *poller;
+
 public:
     FDVSocket(int fd, FDVSocketPoller *poller); // calls poller.register(this);
     ~FDVSocket(); // calls poller.unregister(this);
 }
+
+class FDVSocketPoller {
+    void run();
+public:
+    void start();
+    void stop();
+}
+
 ```
-### Java
+### FDVSocket
+#### FDVSocket::FDVSocket()
+Создаёт новый виртуальный сокет с файловым дескриптором
+```c++
+FDVSocket::FDVSocket(int fd, FDVSocketPoller *poller);
+```
+* **`fd`** - файловый дескриптор
+* **`poller`** - объект поллера
+
+#### FDVSocket::~FDVSocket()
+Уничтожает виртуальный сокет.
+```c++
+FDVSocket::~FDVSocket();
+```
+
+### Внешний интерфейс для 
 ```Java
 class FDVSocket implements Closeable {
     FDVSocket(FileDescriptor fd); // calls fd.attach(this); and C++ FDVPoller(); constructor
@@ -78,8 +141,12 @@ class FDVSocket implements Closeable {
 ## Внутренний API виртуального сокета
 
 ```c++
-
-typedef void (*OnReadHandler)(void *attachment, const char *data, size_t length);
+class VSocketCallbacks {
+public:
+    virtual void onRead(VSocket *socket, const char *data, size_t length) = 0;
+    virtual void onError(VSocket *socket, int error_code) = 0;
+    virtual void onClose(VSocket *socket) = 0;
+}
 
 class VSocket {
     std::list<std::pair<const char *buffer, size_t length>> queue;
@@ -103,6 +170,7 @@ public:
 
 class FDVSocket {
     int fd;
+    FDVSocketPoller *poller;
 public:
     FDVSocket(int fd, FDVSocketPoller *poller);
     ... getAddress(); // use getsockname(), for example
@@ -127,6 +195,30 @@ class FDVSocketPoller {
 }
 ```
 
+### VSocketCallbacks
+#### VSocketCallbacks::onRead
+Вызывается при чтении данных из сокета
+```c++
+virtual void onRead(VSocket *socket, const char *data, size_t length);
+```
+* **`socket`** - виртуальный сокет
+* **`data`** - массив байт
+* **`length`** - длина массива байт
+
+#### VSocketCallbacks::onError
+Вызывается в случае ошибки
+```c++
+virtual void onError(VSocket *socket, int error_code);
+```
+* **`socket`** - виртуальный сокет, на котором произошла ошибка
+* **`error_code`** - код ошибки
+
+#### VSocketCallbacks::onClose
+Вызывается в случае закрытия соединения
+```c++
+virtual void onClose(VSocket *socket);
+```
+* **`socket`** - виртуальный сокет, который был закрыт и/или необходимо закрыть на стороне managed-кода
 
 ## Пример использования в managed-коде
 ```java
