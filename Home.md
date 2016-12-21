@@ -211,11 +211,14 @@ public:
 class FDVSocketPoller {
 private:
     std::map<int fd, FDVSocket *> map;
-    struct pollfd[MAX_FDS];
-    pollfd_len;
+    int eventfd; // if we want to wakeup poller in case of registering new socket
+    struct pollfd pollfds[MAX_FDS];
+    int pollfdLen;
+
+    void wakeup(); // writes to eventfd to wakeup poller
 public:
     void run();
-    void registerSocket(FDVSocket *socket);
+    void registerSocket(FDVSocket *socket); 
     void unregisterSocket(FDVSocket *socket);
 }
 ```
