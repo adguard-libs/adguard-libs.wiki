@@ -152,23 +152,51 @@ public:
     virtual void onClose(VSocket *socket) = 0;
 }
 
+class VSocketOutBuffer {
+public:
+    const char *data;
+    size_t length;
+    size_t position;
+    VSocketOutBuffer(const char *data, size_t length);
+}
+
 class VSocket {
-    std::list<std::pair<const char *buffer, size_t length>> queue;
+    std::list<VSocketOutBuffer> queue;
     VSocketCallbacks callbacks;
 
-    void onReadyToWrite();
+    virtual void wantWrite(boolean flag) = 0;
 public:
     void registerCallbacks(VSocketCallbacks *callbacks);
-    void onRead(const char *data, size_t length) {
-        callbacks.onRead(this, data, length);
-    }
     virtual void wantRead(boolean flag) = 0;
     virtual boolean mayWrite() = 0;
+    virtual void realWrite(const char *data, size_t length) = 0;
+
     void write(const char *data, size_t length) {
-         queue.push_back(std::pair<const char *, size_t>(data, length));
+         queue.push_back(VSocketOutBuffer(data, length));
+         wantWrite(true);
     }
-   ... getAddress(); // for logging and debugging
-   ... getPeerAddress(); // for logging and debugging
+
+   std::pair<std::string /*host*/, int /*port*/> getAddress(); // for logging and debugging
+   std::pair<std::string /*host*/, int /*port*/> getPeerAddress(); // for logging and debugging
+
+// Callbacks from class which processes this kind of socket
+public:
+    void onReadyToWrite() {
+        // peek buffer from queue
+        realWrite(some bytes from queue);
+        // pop buffer from queue if it is fully sent
+        wantWrite(/* is queue empty */);
+    }
+
+    void onRead(const char *data, size_t length) {
+        callbacks->onRead(this, data, length);
+    }
+    void onError(int error_code) {
+        callbacks->onError(this, error_code);
+    }
+    void onClose() {
+        callbacks->onClose(this);
+    }
 };
 
 class FDVSocket {
