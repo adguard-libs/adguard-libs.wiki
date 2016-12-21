@@ -115,7 +115,7 @@ public:
     virtual ~VSocket();
 };
 
-class FDVSocket {
+class FDVSocket : public VSocket {
 
 public:
     FDVSocket(int fd, FDVSocketPoller *poller); // calls poller.register(this);
@@ -244,7 +244,7 @@ public:
     }
 };
 
-class FDVSocket {
+class FDVSocket : public VSocket {
     int fd;
     FDVSocketPoller *poller;
 public:
