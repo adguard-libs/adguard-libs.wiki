@@ -30,16 +30,16 @@ class ProxySession {
 
 public:
    ProxySession(VSocket *clientSocket, 
-                char[16] capturedRemoteHost,
-                uint16 capturedRemotePort,
+                uint8_t[16] capturedRemoteHost,
+                uint16_t capturedRemotePort,
                 ProxyCallbacks *callbacks);
    virtual ~ProxySession();
 
 private:
    // Client
    VSocket *clientSocket; // client's virtual socket
-   char[16] capturedRemoteHost; // captured remote host (for SSL)
-   uint16 capturedRemotePort; // captured remote port (for SSL)
+   uint8_t[16] capturedRemoteHost; // captured remote host (for SSL)
+   uint16_t capturedRemotePort; // captured remote port (for SSL)
    ProxyCallbacks *callbacks; // callbacks for obtaining file descriptor 
                               // and informing for errors / that it is not needed anymore
    // Remote server(s)
@@ -129,9 +129,14 @@ FDVSocket::FDVSocket(int fd, FDVSocketPoller *poller);
 ```c++
 FDVSocket::~FDVSocket();
 ```
-
-### Внешний интерфейс для 
+### Пример Java API
 ```Java
+class FDVSocketPoller implements Closeable {
+    void start();
+    void stop();
+    void close(); // calls C++ ~FDVSocketPoller();
+}
+
 class FDVSocket implements Closeable {
     FDVSocket(FileDescriptor fd); // calls fd.attach(this); and C++ FDVPoller(); constructor
     void close(); // calls C++ ~FDVPoller();
@@ -139,7 +144,6 @@ class FDVSocket implements Closeable {
 ```
 
 ## Внутренний API виртуального сокета
-
 ```c++
 class VSocketCallbacks {
 public:
@@ -150,14 +154,13 @@ public:
 
 class VSocket {
     std::list<std::pair<const char *buffer, size_t length>> queue;
-private:
+    VSocketCallbacks callbacks;
+
     void onReadyToWrite();
-    OnReadHandler onReadHandler;
-    void *attachment;
 public:
-    void registerOnReadHandler(void *this_ptr, OnReadHandler method_ptr);
+    void registerCallbacks(VSocketCallbacks *callbacks);
     void onRead(const char *data, size_t length) {
-        onReadHandler(attachment, data, length);
+        callbacks.onRead(this, data, length);
     }
     virtual void wantRead(boolean flag) = 0;
     virtual boolean mayWrite() = 0;
