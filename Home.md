@@ -84,7 +84,7 @@ ProxySession::~ProxySession();
 ### ProxyCallbacks
 Содержит коллбэки прокси-сессии во внешний код.
 #### ProxyCallbacks::onVSocketNeeded
-Вызывается в случае, если необходимо установление нового внешнего соединения
+Вызывается в случае, если необходимо установление нового внешнего соединения (к удаленному серверу)
 ```c++
 virtual VSocket *onVSocketNeeded(std::string host, int port);
 ```
